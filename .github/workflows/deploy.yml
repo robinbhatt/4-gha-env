@@ -3,9 +3,19 @@ on:
   push:
     branches:
       - main
+      - master
       - dev
+# Workflow level (available in this workflow, unless overridden)
+env:
+  # env variable name
+  MONGODB_DB_NAME: gha-demo
 jobs:
   test:
+    env:
+      MONGODB_CLUSTER_ADDRESS: learning-cluster.omibaeu.mongodb.net
+      MONGODB_USERNAME: robybhatt_db_user # Storing the user name password is NOT allowed. Doing it for learning
+      MONGODB_PASSWORD: VAEke9uHmu6TTfEu  # Storing the user name password is NOT allowed. Doing it for learning
+      PORT: 8080
     environment: testing
     runs-on: ubuntu-latest
     steps:
@@ -19,15 +29,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run server
-        run: npm start & npx wait-on http://127.0.0.1:XYZ
+        run: npm start & npx wait-on http://127.0.0.1:$PORT # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables
       - name: Run tests
         run: npm test
       - name: Output information
-        run: echo "..."
+        run:  |
+          echo "MONGODB_USERNAME: ${{ env.MONGODB_USERNAME }}" # MONGODB_USERNAME available here because defined in this job
   deploy:
     needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Output information
         run: |        
-          echo "..."
+          echo "MONGODB_USERNAME: ${{ env.MONGODB_USERNAME }}"
+          echo "MONGODB_DB_NAME: ${{ env.MONGODB_DB_NAME }}"
